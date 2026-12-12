@@ -174,8 +174,14 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
    await until(async()=>!(await evaluate('document.querySelector("#codeMessage").hidden')),'the wrong-code message');
    assert.equal(await text('#codeMessage'),'That code isn’t right. Check it and try again.');
    assert.equal(await evaluate('document.querySelector("#codeInput").value'),'');
-   // Pasting the whole code (letters and spaces dropped) signs in by itself and opens the page you were going to.
-   await typeInto('#codeInput','123 456');await ready('18-my-mirror.html');
+   // Go on the keyboard with part of the code: nothing is sent and the page doesn't reload.
+   const goKey=async()=>{await command('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,text:'\r'});await command('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});};
+   await evaluate('window.__stillHere=true;document.querySelector("#codeInput").focus()');
+   await typeInto('#codeInput','12');await goKey();await wait(400);
+   assert.deepEqual([await screenNow(),await evaluate('document.querySelector("#codeInput").value'),await evaluate('window.__stillHere===true')],['codeScreen','12',true],'Go with 2 digits: same page, digits kept');
+   // The whole code at once (as iOS fills it in from Mail, or pasted: letters and spaces dropped), then Go straight
+   // after, as iOS does: one sign-in, never cancelled by a reload, and the page you were going to opens.
+   await typeInto('#codeInput','123 456');await goKey();await ready('18-my-mirror.html');
    assert.equal(await evaluate('MirrorAuth.signedIn()'),true);
    assert.deepEqual(supabaseCalls.filter(c=>!c.startsWith('OPTIONS')),['POST /auth/v1/otp','GET /functions/v1/checkout-email','POST /auth/v1/otp','POST /auth/v1/verify','POST /auth/v1/verify']);
    // Signed in on this device: the app opens on My Path, and the first page and Sign in go straight on.

@@ -84,6 +84,12 @@
     draw();
     if (input.value.length === 6) verify(input.value);
   });
+  // Go on the keyboard, or iOS submitting after it fills in the code from Mail: never reload the page (that cancelled
+  // the sign-in mid-way and came back signed out). Six digits sign in, like typing the sixth; fewer do nothing.
+  $('codeScreen').addEventListener('submit', event => {
+    event.preventDefault();
+    if (input.value.length === 6) verify(input.value);
+  });
   async function verify(token) {
     if (busy) return;
     busy = true; input.readOnly = true; $('code').classList.add('is-busy');
