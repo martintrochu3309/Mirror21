@@ -262,12 +262,12 @@
     $('keptTable').replaceChildren(tableOf(['Step', 'Promised', 'Yes', 'Partly', 'No', 'Not checked yet', 'Kept'], rows));
   }
 
-  // One row per buyer, newest first; the first 20, then SHOW ALL.
+  // One row per buyer, by email, newest first; the first 20, then SHOW ALL.
   function drawPeople(all = false) {
-    const rows = summary.people.slice().reverse().map(p => ['Learner ' + p.n + (p.test ? ' (test)' : ''), p.signedIn ? 'Yes' : 'No', p.done + ' / 21', p.day ? 'Day ' + p.day : '–', p.idle == null ? '–' : p.idle === 0 ? 'Today' : p.idle + ' day' + (p.idle === 1 ? '' : 's') + ' ago', p.where]);
+    const rows = summary.people.slice().reverse().map(p => [(p.email || 'Buyer ' + p.n) + (p.test ? ' (test)' : ''), p.signedIn ? 'Yes' : 'No', p.done + ' / 21', p.day ? 'Day ' + p.day : '–', p.idle == null ? '–' : p.idle === 0 ? 'Today' : p.idle + ' day' + (p.idle === 1 ? '' : 's') + ' ago', p.where]);
     if (!rows.length) { $('peopleTable').replaceChildren(el('p', 'empty', 'No buyers yet.')); return; }
     const shown = all ? rows : rows.slice(0, 20);
-    const parts = [tableOf(['Learner', 'Signed in', 'Steps done', 'On', 'Last active', 'Where'], shown)];
+    const parts = [tableOf(['Email', 'Signed in', 'Steps done', 'On', 'Last active', 'Where'], shown)];
     if (rows.length > shown.length) {
       const more = el('button', 'more', 'Show all ' + rows.length);
       more.type = 'button';
@@ -279,13 +279,15 @@
 
   // Made-up buyers for checking the page on a computer: random but repeatable (the same seed gives the same data).
   // Most sign in, most start; each step loses a few; some take days off; a few are idle for a week or more.
+  // Emails are made up too (buyer01@example.com…): never a real buyer's.
   function sample(count, seed) {
     const DAY = 86400000, now = Date.now(), out = [];
     let s = seed % 2147483647 || 7; const rand = () => (s = (s * 16807) % 2147483647) / 2147483647;
     for (let i = 0; i < count; i++) {
+      const email = 'buyer' + pad(i + 1) + '@example.com';
       const paid = now - Math.floor(rand() * 70) * DAY - Math.floor(rand() * DAY);
       const signedIn = rand() < 0.9, started = signedIn && rand() < 0.9;
-      if (!started) { out.push({ paid_at: paid, test: i < 2, signed_in: signedIn, saved_at: null, started_at: null, finished_at: null, steps: {} }); continue; }
+      if (!started) { out.push({ email, paid_at: paid, test: i < 2, signed_in: signedIn, saved_at: null, started_at: null, finished_at: null, steps: {} }); continue; }
       const start = paid + Math.floor(rand() * 3) * DAY, steps = {};
       const keepGoing = 0.86 + rand() * 0.12; // how likely this person goes on after each step
       let t = start, d = 1;
@@ -303,7 +305,7 @@
         if (done && steps[done]) delete steps[done].answer; // not checked in yet: no answer on the last promise
       }
       const last = done ? Date.parse(steps[done].committed_at) : start;
-      out.push({ paid_at: paid, test: i < 2, signed_in: true, saved_at: Math.min(now, last + Math.floor(rand() * rand() * 14) * DAY), started_at: start, finished_at: done === 21 && rand() < 0.8 ? now - DAY : null, steps });
+      out.push({ email, paid_at: paid, test: i < 2, signed_in: true, saved_at: Math.min(now, last + Math.floor(rand() * rand() * 14) * DAY), started_at: start, finished_at: done === 21 && rand() < 0.8 ? now - DAY : null, steps });
     }
     return out;
   }

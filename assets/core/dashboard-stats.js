@@ -1,5 +1,5 @@
-/* /dashboard's numbers, worked out from what Supabase's dashboard_stats() gives (one entry per buyer, no names and
-   nothing anyone wrote). summarize(learners, now) gives everything the page draws:
+/* /dashboard's numbers, worked out from what Supabase's dashboard_stats() gives (one entry per buyer: their email,
+   never anything they wrote). summarize(learners, now) gives everything the page draws:
    - totals: buyers, test purchases, signed in, started, active in the last 7 days, finished the 21 steps, final check
    - completed[1..21]: how many committed each step
    - stops: everyone who started and hasn't finished, at the step they're on and the part of it (Not opened, Check in,
@@ -7,7 +7,7 @@
    - days: on average, which day of their course people commit each step (Day 1 is the day they started), and how
      many days the finishers took
    - answers[1..21]: the evening check on each step's promise: yes, partly, no
-   - people: one row per buyer, numbered in the order they bought */
+   - people: one row per buyer, in the order they bought, with their email */
 (function (root) {
   const DAY = 86400000;
   const PARTS = ['Not opened', 'Check in', 'Watch', 'Learn', 'Act'];
@@ -62,7 +62,7 @@
       const idle = saved ? Math.floor((now - saved) / DAY) : null;
       if (where) stops.push({ ...where, idle });
       people.push({
-        n: i + 1, test: Boolean(learner?.test), signedIn: Boolean(learner?.signed_in), done,
+        n: i + 1, email: typeof learner?.email === 'string' ? learner.email : '', test: Boolean(learner?.test), signedIn: Boolean(learner?.signed_in), done,
         day: start ? dayOf(start, now) : null, idle, finished,
         where: finished ? 'Finished' : where ? 'Step ' + String(where.step).padStart(2, '0') + ' · ' + where.part : started ? '' : 'Not started'
       });

@@ -1,7 +1,7 @@
 <title>Mirror 21 · Dashboard</title>
 <!-- mirror21.app/dashboard: how far buyers get, for the Mirror 21 team only. Signing in is the usual 6-digit code
      (auth.js sends anyone signed out to Sign in, then back here); Supabase's dashboard_stats() then answers only for
-     the emails in its admins table, and only with numbers and dates: no names, nothing anyone wrote.
+     the emails in its admins table, and only with each buyer's email, numbers and dates: nothing anyone wrote.
      Behaviour: ../assets/screens/dashboard.js; the numbers: ../assets/core/dashboard-stats.js. -->
 <link rel="stylesheet" href="../assets/step/tokens.css">
 <style>
@@ -143,7 +143,7 @@ td.zero { color: #c4c4bf; }
 
     <section class="section" aria-labelledby="peopleTitle">
       <h2 id="peopleTitle">EACH LEARNER</h2>
-      <p class="sub">Numbered in the order they bought, newest first. No names or emails.</p>
+      <p class="sub">Newest buyers first.</p>
       <div class="scroll" id="peopleTable"></div>
     </section>
   </div>

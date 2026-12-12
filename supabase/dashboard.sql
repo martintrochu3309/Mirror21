@@ -1,8 +1,9 @@
 -- Mirror 21 · /dashboard's numbers, for admins only (the emails in public.admins; see courses.sql).
--- Applied to the project on 23 Nov 2026 (migration "dashboard_stats"). Kept here as the record of what exists.
--- One entry per buyer, with no email and nothing they wrote: when they paid, whether they have signed in, when they
+-- Applied to the project on 23 Nov 2026 (migration "dashboard_stats"); the email added on 12 Dec 2026 (migration
+-- "dashboard_stats_email"). Kept here as the record of what exists.
+-- One entry per buyer, with their email and nothing they wrote: when they paid, whether they have signed in, when they
 -- started and last saved, and per step only where they got to, when they committed it and their evening answer.
-create function public.dashboard_stats()
+create or replace function public.dashboard_stats()
 returns jsonb
 language plpgsql security definer stable set search_path = '' as $$
 begin
@@ -13,6 +14,7 @@ begin
     'generated_at', (extract(epoch from now()) * 1000)::bigint,
     'learners', coalesce((
       select jsonb_agg(jsonb_build_object(
+        'email', p.email,
         'paid_at', (extract(epoch from p.paid_at) * 1000)::bigint,
         'test', not p.livemode,
         'signed_in', u.last_sign_in_at is not null,

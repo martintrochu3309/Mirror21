@@ -27,6 +27,10 @@ test('Totals, steps completed, and the evening answers per step',()=>{
  assert.deepEqual(r.answers[1],{yes:1,partly:0,no:1});assert.deepEqual(r.answers[2],{yes:0,partly:1,no:0});
  assert.deepEqual(r.people.map(p=>p.where),['Finished','Step 06 · Learn','Step 01 · Watch','Not started']);
 });
+test('Each learner carries their email; none given is an empty string',()=>{
+ const r=summarize([{...learner({n:2}),email:'a@example.com'},learner({n:1}),{...learner(),email:42}],now);
+ assert.deepEqual(r.people.map(p=>[p.n,p.email]),[[1,'a@example.com'],[2,''],[3,'']]);
+});
 test('Where people stop: the step they are on and the part, optionally only those idle for days',()=>{
  const r=summarize([learner({n:3,next:'Check in'}),learner({n:3,next:'Act',saved:now-5*DAY}),learner({n:3,next:'Not opened'}),learner({n:0,next:'Watch'})],now);
  assert.deepEqual(stopTable(r.stops),[{step:1,'Not opened':0,'Check in':0,Watch:1,Learn:0,Act:0,total:1},{step:4,'Not opened':1,'Check in':1,Watch:0,Learn:0,Act:1,total:3}]);

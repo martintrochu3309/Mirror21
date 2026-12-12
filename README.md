@@ -245,7 +245,7 @@ The app opens on the first page (`html/00-start.html`): MIRROR 21 in the middle,
 For the Mirror 21 team only. You sign in with the usual 6-digit code, then the page calls Supabase's `dashboard_stats()` (`supabase/dashboard.sql`).
 
 - **Who can see it:** only emails in the `admins` table get an answer; everyone else gets "This page is for the Mirror 21 team". To add someone, they need an account (buy with the MIRRORTEST coupon), then add their email in the SQL Editor: `insert into public.admins (email) values ('…');`.
-- **What it returns:** one entry per buyer, with no email and nothing anyone wrote. For each buyer: when they paid, test or real, whether they've signed in, when they started and last saved. For each step: committed and when, opened, checked in, the part reached, and the evening answer (yes / partly / no).
+- **What it returns:** one entry per buyer, with their email and nothing anyone wrote. For each buyer: their email, when they paid, test or real, whether they've signed in, when they started and last saved. For each step: committed and when, opened, checked in, the part reached, and the evening answer (yes / partly / no).
 - **What the page shows** (`assets/core/dashboard-stats.js` counts; `assets/screens/dashboard.js` draws):
   - the headline numbers
   - steps completed (01–21)
@@ -253,9 +253,9 @@ For the Mirror 21 team only. You sign in with the usual 6-digit code, then the p
   - the average day each step is committed (Day 1 = the day they started)
   - days to finish all 21
   - promises kept per step
-  - one anonymous row per learner
-- **At a glance:** three donuts in one gold, lighter to darker as people get further. They show where everyone is, the evening checks, and where people are in a step. The scale was checked with the dataviz ordinal validator. Each donut has a legend with counts and shares.
-- **On a computer** (`file:`, `localhost`) it draws made-up buyers, marked as such, so the page can be checked without Supabase. `preview.html` › DASHBOARD shows it on a computer screen and on phones (300, 40, 5 and 0 buyers), plus the "not on the team" message. Each phone sets its mix in `mirror21-dashboard-sample` (`{ buyers, seed }` or `{ denied: true }`).
+  - one row per learner, by email, newest buyers first ("(test)" after a test purchase)
+- **At a glance:** two donuts in greys, the 21's gold and black: where everyone is, and where people are in a step. Each donut has a legend with counts and shares.
+- **On a computer** (`file:`, `localhost`) it draws made-up buyers with made-up emails (`buyer01@example.com`…), marked as such, so the page can be checked without Supabase. `preview.html` › DASHBOARD shows it on a computer screen and on phones (300, 40, 5 and 0 buyers), plus the "not on the team" message. Each phone sets its mix in `mirror21-dashboard-sample` (`{ buyers, seed }` or `{ denied: true }`).
 
 ## Deploying on Netlify
 
