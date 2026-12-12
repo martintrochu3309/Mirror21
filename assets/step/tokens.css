@@ -61,3 +61,9 @@
   --radius-pill: 28px;    /* 56px tall full-width button */
   --radius-pill-sm: 26px; /* 52px tall in-Act pills */
 }
+
+/* No single word left alone on a paragraph's last line. Headings and short centred
+   lines are evened out; body text only avoids the lone last word. This moves line
+   breaks only, never the words, and browsers that don't know it simply ignore it. */
+h1, h2, h3, .question, .hold-help { text-wrap: balance; }
+p, li, dd, label { text-wrap: pretty; }
